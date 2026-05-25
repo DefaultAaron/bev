@@ -1,0 +1,71 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+
+# Virtual environments
+.venv
+
+# Agent tool configs (per-machine local context, not project content).
+# CLAUDE.md / AGENTS.md / GEMINI.md ARE the source of truth for project
+# instructions per-machine — they are hand-mirrored across the three agent
+# tools (same content, different tool name). When updating, edit all three
+# in lock-step. Public project guidance that should survive git lives in
+# README.md and docs/.
+.claude
+.codex
+.gemini
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+
+# Graphify knowledge graph output (regenerated; .graphifyignore is committed)
+graphify-out/
+
+# Datasets (nuScenes etc.) and logs
+data/
+logs/
+
+# Run artifacts — ignored as a tree, with explicit audit-trail carve-outs below.
+# IMPORTANT: must use `runs/*`, NOT `runs/`. A bare `runs/` excludes the
+# directory entirely, after which negated children CANNOT be re-included
+# (git rule: can't unignore a file if its parent dir is ignored). The
+# `runs/*` form matches direct children only, leaving negations effective.
+runs/*
+
+# Coverage-gate audit trail (small, text, append-only, needed for review).
+# Keep this list synchronized with the audit files referenced in
+# docs/ops/agent_design.md §三 and the round template.
+!runs/_review/
+runs/_review/*
+!runs/_review/ledger.json
+!runs/_review/bypass_log.csv
+# .gate_override is a one-shot bypass sentinel — never commit it
+runs/_review/.gate_override
+runs/_review/notes/
+
+# Trained / pretrained weights + checkpoints
+weights/
+
+# Vendored OSS BEV repos (added top-level as forks/clones; track in
+# THIRD_PARTY_LICENSES.md). Add specific dirs here as they arrive — keep this
+# list explicit so accidental commits of large vendor trees are obvious.
+mmdetection3d/
+BEVDet/
+StreamPETR/
+BEVFormer/
+BEVFusion/
+# Add more as they land:
+# SparseBEV/
+# Sparse4D/
+
+# Jupyter
+.ipynb_checkpoints/
+*.zip
+
+# macOS
+.DS_Store
