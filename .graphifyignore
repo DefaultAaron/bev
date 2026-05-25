@@ -10,9 +10,11 @@
 .claude
 .codex
 .gemini
-CLAUDE.md
-AGENTS.md
-GEMINI.md
+# Root-anchored (see .gitignore note): avoid case-insensitive match of nested
+# research/**/raw/gemini.md etc.
+/CLAUDE.md
+/AGENTS.md
+/GEMINI.md
 
 # ── third-party / vendored OSS BEV repos (add as they arrive) ─────────
 mmdetection3d

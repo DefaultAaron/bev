@@ -8,20 +8,22 @@ consumes the same sensor rig (5 cameras + LiDAR) and calibration outputs
 
 ## Goal & roadmap
 
-**Final goal:** a comprehensive camera+LiDAR **fused** BEV detector
-(BEVFusion-class) running on the vehicle (Jetson AGX Orin).
+**Project nature:** this is a **research-driven** project — **publishing a
+high-level paper is the primary objective.** Engineering deployment on the
+vehicle (Jetson AGX Orin / TensorRT) is a secondary, test-when-feasible target,
+not a gate on research direction.
 
 Approached step by step (round-based methodology):
 
 1. **R1 — camera-only BEV bake-off on nuScenes.** Train several camera BEV
-   architectures ourselves and analyze feasibility per model on two axes —
-   **training** (cost/convergence on our dev GPU) and **deployment**
-   (Orin/TensorRT path, throughput) — then pick candidates under
-   pre-committed decision rules.
-2. **R2+ — extend to the real rig.** Adapt the chosen model(s) to the
-   heterogeneous 5-camera surround rig if data is collected; otherwise pivot
-   to LiDAR fusion first.
-3. **Final — fused camera+LiDAR BEV** on the car.
+   architectures as baselines (plus a controlled synthetic-heterogeneity probe)
+   and analyze **training** feasibility per model; deployment feasibility is
+   recorded opportunistically, not used as a gate.
+2. **R2+ — the research contribution.** BEV detection under a heterogeneous,
+   overlapping wide+tele + LiDAR rig, with a benchmark built primarily from
+   open data.
+3. **Engineering target (when feasible):** a fused camera+LiDAR BEV detector
+   running on the vehicle.
 
 The hardware rig, intrinsics, and (pending) extrinsics are documented in the
 sibling repos; LiDAR is the authoritative 3D ground-truth source per the

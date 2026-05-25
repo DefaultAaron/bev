@@ -19,9 +19,12 @@ wheels/
 .claude
 .codex
 .gemini
-CLAUDE.md
-AGENTS.md
-GEMINI.md
+# Anchored to repo root: on case-insensitive filesystems (macOS) an unanchored
+# "GEMINI.md" also matches nested research/**/raw/gemini.md etc. — keep these
+# patterns root-only so lowercase research streams stay tracked.
+/CLAUDE.md
+/AGENTS.md
+/GEMINI.md
 
 # Graphify knowledge graph output (regenerated; .graphifyignore is committed)
 graphify-out/
