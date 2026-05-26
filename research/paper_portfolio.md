@@ -38,12 +38,36 @@
 
 **折叠(不单独成篇)**:A2 calib-uncertainty / A3 LiDAR-supervised-config-invariant → P-method 的鲁棒性/监督章节;C2 ray-adapter → 增量;D3 joint-benchmark → 与 D 合;E2 fidelity-aware-aug → 与 E1 合;F2 label-uncertainty → D 的基础设施;量化/部署 → 附录(硬封顶);占用(FlashOcc)→ R2+ 扩展。
 
+### 方法轴候选(R2+):SSM / Mamba — 工具,非 headline(2026-05-26 加入,codex 5 轮对抗,见 §6)
+
+> 来源:三方研究(CC ∥ codex-researcher ∥ gemini-researcher,3/3 收敛)。问题 = 能否用 Mamba(Mamba-3,最新论文)替换 BEV 检测的 transformer + 是否带来贡献。
+
+- **裁定(3/3)**:**作为 headline,通用"Mamba 替换 BEV transformer"已 CLOSED/拥挤** —— MambaBEV(2410.12673)/MamBEV(ICLR'25,2503.13858)/BEVMamba(T-ITS'25)/MambaOcc(2408.11464)/MambaDETR(2411.13628)/Voxel Mamba(NeurIPS'24 Spotlight,2406.10700)/LION(NeurIPS'24,2407.18232)/MambaFusion(**命名冲突:2602.08126 vs 2507.04369,两篇不同,引用前须区分**)已占据。**Mamba-3 = LLM/序列建模论文(Lahoti 等,ICLR 2026,arXiv:2603.15569;指数-梯形离散化 + 复值 state + MIMO),非视觉/BEV 论文,其增益是 LLM 解码/状态追踪,未在检测上验证。**
+- **准入(仅作 A1/B1 内部的效率/序列建模工具轴,永不单独成篇、永不 R1 轨道)**:(a) A1 —— 异构重叠 wide+tele token 的**线性复杂度、几何条件化**融合(tele 高分辨率使 token 数爆炸,二次注意力受损);(b) B1 —— 长距/长历史时序 BEV(SSM 线性扩展胜注意力显存墙)。两者均为**既有开放贡献内部的机制**,非贡献本身。
+- **禁止**:不得把 Mamba 作 Sparse4D/StreamPETR **稀疏 object-query 注意力**或 **deformable 注意力**的 drop-in 替换(置换不变 vs 因果序列偏置,ill-posed);BEVFormer **空间 cross-attention** 替换仅当"几何感知桥"本身即贡献时。
+- **核心技术风险 = scan-order/序列化**(1D 因果递归 vs 非因果 2D/3D token);文献无共识(raster / 4-way / Hilbert-Z / 自适应重排 / 3D 因子化)。**禁止宣称"Mamba 序无关"。**
+
+**强制范围 + 证伪门(codex 5 轮对抗硬化;数值 [临时] 按 #freeze 在 R2 pilot 冻结)**:
+- **硬范围**:进主论文仅当提升 A1/B1 **预登记 mechanism-local claim**,且**无独立 headline、无独立 title/abstract claim、≤1 张紧凑消融表**;否则降 appendix/backlog。**A1 必须零-Mamba 仍成立。**
+- **算力预算定义(决定可纳性)**:同 backbone + 同 input privilege(各臂 tele crop/分辨率/aug/时序历史一致)+ 同时序窗(除非它即变量)+ 同训练计划 + 参数 ±5% + 训练 GPU-hours ±10%;**固定硬件/精度/batch/dataloader/warmup**,报 FLOPs(非决定性)+ 峰值显存 + 训练步 wall-clock + eval 吞吐(均带 CI)+ token 数 + time-to-target + 固定-GPU-预算下最佳指标 + 固定分辨率最大可行 batch。
+- **两类 baseline(必比)**:(a) **必跑集(适配 R2 单人算力)** = **LiDAR 锚点**(强制:**fusion baseline** BEVFusion/TransFusion **与** **LiDAR-depth 监督 baseline** BEVDepth 式,**两者分立不可互换**,协议须声明哪个是机制-匹配锚 —— LiDAR-监督相机 BEV → depth 锚;full fusion → fusion 锚)+ 项目自身 A1/B1 transformer baseline + 1 个 SSM-positioning baseline + 1 个非-SSM 效率 baseline(SOLOFusion 式时序 / deformable 时序);(b) 其余 SSM-BEV + 效率论文 = **citation-only**(官方数,显式标非匹配)。**每锚点/贡献附 train/inference 模态表**(camera-only 推理 / LiDAR-监督训练-相机推理 / camera+LiDAR 推理融合)以隔离"LiDAR 监督机制" vs "传感器融合信息优势"。
+- **无 strawman SSM**:须取 ≥2 独立 SSM-BEV 候选,跑最强 mmdet3d-兼容者 **或**出**剔除表**(每候选附**可复现安装尝试 + license/依赖证据**,非断言);"兼容"= 按 OSS 门 #OSS 在项目 venv 装成且不 fork 核心训练码。
+- **几何契约(A1)**:训练前声明 (a) 条件化输入(rays/extrinsics/FOV-overlap mask/depth)(b) 期望不变性 (c) overlap/duplicate 处理 (d) 标定依赖。**3 臂消融**:去条件化 + **物理可信、按标定误差模式预登记**的错标定扰动 + 匹配参数的非几何条件化对照;"几何条件化"成立仅当错标定/去几何臂退化 **而** 非几何对照不恢复增益;配 ≥1 held-out 几何/相机配置压力测试。
+- **no-regression 两层**:(a) **硬-论文-有效门**(检测行为:mAP / 长距 bin / 稀有-安全攸关类,用继承的 scene 级 cluster bootstrap)——**安全攸关/长距 hard-fail 不可被 research-first 例外覆盖**,且预登记最小有意义效应量(防显著但 trivial 增益换退化);(b) **报告-权衡门**(延迟/显存:报告非 pass/fail,永不否决研究结果)。
+- **R1→R2 桥(泛化到所有 R2 机制,非仅 SSM)**:每个消耗非平凡预算的机制须锚到 (a) 具体 R1 失败模式 **或** (b) R1 结构上无法测的预登记 R2-only 机制(hetero overlap 几何/长距/LiDAR 监督),锚型显式标注;未锚机制剔除。"非平凡预算" = 任何影响架构选择/实验 claim/消融设计、或超出固定小 smoke 交付物者。
+- **效率纪律**:SSM 全部归因时间(setup/debug/失败安装/baseline 适配/阅读)计入 `[临时]` 上限(R2 算力 % + dev-days);超 → 自动 backlog。**B1 数据门 + LiDAR-fusion 可行性 + hetero-rig eval 协议须先 resolve(=显式 pass/fail/defer + 书面后果)**,在此之前 SSM 仅 paper-reading + config-smoke(`[临时]` 上限日 + 固定小交付),且**其阅读结论不得在门关闭前改变 R2 主架构选型**。
+- **冻结纪律(#freeze,使"延迟"安全)**:所有延迟数值(效率上限 % / no-regression 余量 / TRT drift 阈 / batch-分辨率 / 最小效应量 / bootstrap CI 百分位)须**在查看任何 R2 候选方法结果证据之前**(含主表/部分指标/用于比较的 log/定性输出/消融摘要/reviewer 摘要;仅预登记 pilot/EDA 可入)按 freeze-hash 冻结,附预登记方向性 + 指标层级 + 例外标准 + 一行依据(机制同 round_1_plan §A.6/§二)。
+- **部署 = 描述性**:enum {not-attempted / PyTorch-only / ONNX-blocked(具名阻塞算子)/ TRT-plugin-required(具名插件)/ TRT-validated(Orin 上 engine build + 固定形状 + 数值 drift ≤[临时] + warmup/repeat 测延迟)};仅当两法在主论文指标上**统计打平**才影响选型(同 round_1_plan §一.4 研究-vs-工程排名分离);**不得在评估 OSS/license/算力可行性前以部署排除任何研究相关 baseline**;算力不可行须区分全训/降规诊断训/冻结-backbone 探针/citation-only —— 单纯不可部署不能移除论文关键比较项。无插件实现,除非 A1/B1 主结果已内部接受。
+- **R1 不可变**:R1 模型清单 + 决策规则 + 解读标准不可变(仅允许书面事实更正);后续论文可作 context 引用,**不得回溯改变 R1 选型逻辑**。
+- **Mamba-3 特性 claim**:复值 state / MIMO 须各自对 Mamba-2 消融,否则不 claim。**SSM 阴性 → 安静 backlog,不抢发弱"Mamba-BEV"。**
+
 ## 3. 被接受的既有研究 → baseline / 部署(用户指示)
 - 检测 baseline:BEVDet/BEVDepth/**BEVFusion**(Orin 安全)+ BEVFormer(仅 baseline,部署有险);StreamPETR/Far3D/Sparse4D。
 - hetero baseline(A1 必比):CoIn3D、Perspective-Invariant 3D Det、Perspective Rendering、FishBEVOD。
 - context baseline(D 必比):BEVMap、SOGDet、GraphRelate3D。
 - 长距 baseline(B1 必比):LRS4Fusion、SparseFusion、SpotNet、Far3D。
 - NVS 工具+benchmark(E1 必比):NeuRAD/SplatAD/Geo-EVS;WayveScenes101/EUVS/XLD。
+- **SSM 方法轴(R2+,见 §2 末)双类 baseline**:(a) SSM-positioning(必跑 1 + citation 其余)= MambaBEV / MamBEV / BEVMamba / Voxel Mamba / MambaFusion(2602.08126 与 2507.04369 须区分)/ LION;(b) 非-SSM 效率/时序 = 线性注意力 / deformable 时序 / BEVDet4D·BEVDepth 时序 / SOLOFusion / Sparse4D 时序 query 传播 / FlashAttention 式 / 简单时序集成。SSM 轴须打赢或显式定位于**两类**。
 - 标签/数据:aiMotive(精度待验)、ZOD(245m 3D 标志、CC BY-SA)、TruckDrive(400m,可得性待查)、AV2、nuScenes/Waymo。详见 `assets_reference.md`。
 
 ## 4. 优先级 + pre-commit pilots(冻结通过标准)
@@ -70,6 +94,7 @@
 - **P-context / D 门**:增益须在 §2 全部硬消融下存活,oracle 与 predicted 分别立论;否则报 null 或降级。
 - **P-benchmark / E1 门 + 可行性审计(前置,codex v2)**:投 D&B 前先审计 **足量真实 held-out tele 视图 + license-clean 再分发 + 跨 ≥2 个检测器的稳定 delta**;通过后:held-out 真实相机;下游检测 real-vs-rendered 每距离 bin NDS 退化 ≤2.0/mAP ≤3.0、长距/稀有类 ≤5.0;label gold 子集预登记冻结 ≥500 帧/bin(稀有类加逐类下限)。审计不过 → E1 仅作内部工具,不投 D&B。
 - **aiMotive 标签**:依赖前独立验证精度(gemini 无法佐证);F2 配套不确定性。
+- **SSM/Mamba 方法轴门(R2+)**:增益用与 A1 同一 scene 级 cluster bootstrap + 匹配算力 baseline + mechanism-local 规则衡量(继承本节);匹配预算 + scan-order ≥3 预登记序 + no-regression 两层 + LiDAR 锚分立 + 模态表 + 几何 3 臂消融见 §2 末;部署 enum 描述性、不 gate 研究;所有 [临时] 数值按 #freeze 在查看任何 R2 候选结果证据前冻结(freeze-hash)。
 
 ## 7b. venue 现实 + 降级阶梯(codex v2:novelty margin 薄,须有明确降级路径)
 - **top-CV(CVPR/ICCV/ECCV)**:仅当 Pilot-A/B 揭示**机制级新意 + 跨数据集泛化**(非单数据集工程)。
@@ -86,6 +111,8 @@
 - **r2 非阻塞备注(留 protocol-freeze / pilot 时处理)**:① D 增补 comparator —— UniAD/VAD 端到端(交通 state 或经 planning-相关中间表示更显著)、Occ3D/occupancy-supervised context、Waymo signs/lights 子集作外部泛化 stress test;② protocol 须**先冻结** registered bins / overlap masks / 失败模式(看结果前);③ 加**稀有/安全攸关类**退化守护(不被常见类聚合掩盖);④ 小 held-out 真实切片的 CI 不稳 → 定"sufficient"下限;⑤ E1 跨检测器须含对 NVS 伪影敏感的家族;⑥ Far3D/Sparse4D 比较公平性(同几何/分辨率预算调参)。
 - **隐藏风险(carry-forward)**:A1 机制或被 annotation/calibration/image-quality 伪影解释(非 overlap-reasoning)—— Pilot-A 反事实是关键防线;D 的 traffic-state 标签噪声可能压过因果效应;E1 视觉保真 ≠ 下游保真(尤其远距稀有类)。
 - **下一步(用户启动时)**:据本 v2(AGREED)写 R1 计划;计划前排 Pilot-A / Pilot-D(含 data-validity 审计),§5b 数值用 pilot 冻结为预承诺决策规则。
+- **SSM/Mamba 方法轴对抗轨迹(2026-05-26,新加 §2 末 + §3 + §5b)**:三方研究(CC ∥ codex ∥ gemini,3/3 收敛:headline-closed,仅作 A1/B1 工具开放)→ **codex-plan-conflictor 5 轮对抗(r1–r5)**。**全程 5 轮均 ACCEPT-WITH-AMENDMENT、无致命缺陷、"strategy broadly coherent";所有 amendment 已采纳**(硬范围 / 匹配预算 / 双类 baseline + LiDAR 锚分立 + 模态表 / no-strawman 剔除表 / 几何 3 臂 / no-regression 两层 + 安全 hard-fail 不可覆盖 / R1→R2 双锚泛化 / 效率上限 + pre-B1 限界 / #freeze 反 post-hoc 广义触发 / 部署描述性 + 不预排除 / R1 不可变 / 引用 3-checkpoint + 命名冲突)。**verdict 标签在 r5(cap)仍 REVISE —— 非实质分歧,而是 conflictor 持续产出更细 loophole(收益递减,残留均为 R2 pilot 数值冻结,受 #freeze 治理)。按 5 轮 cap 规则升级 PI 裁定(见 §7⑥)。**
 
 ## 7. 留用户决策
 ① 接受 v2 组合(P-method=A1+B1 合并、P-context=D gated、P-benchmark=E1)?② 篇数野心(P-method+E1 先行 vs 含 D)?③ TruckDrive 可得性核查谁做;④ venue 周期对齐;⑤ §5b 数值 pilot 后冻结。
+⑥ **SSM/Mamba 方法轴 PI 裁定(5 轮 cap 升级)—— 已决(2026-05-26):PI 选 (a) 接受现写入**。§2-末工具轴定位 + 全部硬化门为准;残留 [临时] 数值按 #freeze 在 R2 pilot 冻结。对抗环 5 轮实质收敛(全 ACCEPT-WITH-AMENDMENT、无致命、amendment 全采纳),verdict 标签因 conflictor 收益递减式 loophole 挖掘停在 REVISE,非实质分歧。**R1 不受影响(SSM 非 R1 轨道)。** 落地前置:引用 MambaFusion 须区分 2602.08126 vs 2507.04369。
