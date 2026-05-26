@@ -61,10 +61,12 @@ mmdetection3d/
 BEVDet/
 StreamPETR/
 BEVFormer/
+Sparse4D/
 BEVFusion/
+# nuScenes devkit (the SDK clone — the dataset itself lives under data/)
+nuscenes-devkit/
 # Add more as they land:
 # SparseBEV/
-# Sparse4D/
 
 # Jupyter
 .ipynb_checkpoints/

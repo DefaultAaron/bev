@@ -22,9 +22,57 @@ deployment clearance is a **hard pre-selection gate** evaluated by the
 
 ## Vendored repos
 
-_No repos vendored yet. Add an entry per repo as it lands, in this shape:_
+R1 bake-off tracks (cloned top-level, gitignored). Per-track env-acceptance docs
+under `docs/ops/env_acceptance_<track>.md` carry a copy of each license row; this
+file is the canonical tracker. SHAs to be filled in on the server when the venvs
+are provisioned.
 
-### `<repo-dir>/` — <Tool Name>
+### `BEVDet/` — BEVDet
+
+| Field | Value |
+|---|---|
+| Upstream | https://github.com/HuangJunJie2017/BEVDet |
+| Branch | dev3.0 |
+| Commit | <pin on provision> |
+| License | Apache-2.0 |
+| Vendored on | 2026-05-26 |
+| Local changes | none (build glue lives in `scripts/env/`) |
+| Deployment surface | host-only this round (Orin/TRT opportunistic, R1) |
+
+### `StreamPETR/` — StreamPETR
+
+| Field | Value |
+|---|---|
+| Upstream | https://github.com/exiawsh/StreamPETR |
+| Commit | <pin on provision> |
+| License | Apache-2.0 |
+| Vendored on | 2026-05-26 |
+| Local changes | none (build glue lives in `scripts/env/`; flash-attn optional) |
+| Deployment surface | host-only this round |
+
+### `Sparse4D/` — Sparse4D
+
+| Field | Value |
+|---|---|
+| Upstream | https://github.com/HorizonRobotics/Sparse4D |
+| Commit | <pin on provision> |
+| License | MIT |
+| Vendored on | 2026-05-26 |
+| Local changes | none (build glue lives in `scripts/env/`) |
+| Deployment surface | host-only this round |
+
+### `BEVFormer/` — BEVFormer
+
+| Field | Value |
+|---|---|
+| Upstream | https://github.com/fundamentalvision/BEVFormer |
+| Commit | <pin on provision> |
+| License | Apache-2.0 |
+| Vendored on | 2026-05-26 |
+| Local changes | none (build glue lives in `scripts/env/`) |
+| Deployment surface | host-only this round |
+
+### `<repo-dir>/` — <Tool Name> (template for future repos)
 
 | Field | Value |
 |---|---|

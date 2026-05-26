@@ -24,6 +24,7 @@ BEVFormer
 BEVFusion
 SparseBEV
 Sparse4D
+nuscenes-devkit
 
 # ── datasets (nuScenes — ~1M+ image/sweep/label files would dominate) ─
 data

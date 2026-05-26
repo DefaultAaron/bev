@@ -15,15 +15,15 @@
 
 ### 1.1 轨道仓库(top-level clone,gitignored;每仓一 venv)
 
-- [ ] **BEVDet** — clone `HuangJunJie2017/BEVDet`,branch `dev3.0`,Apache-2.0
+- [x] **BEVDet** — clone `HuangJunJie2017/BEVDet`,branch `dev3.0`,Apache-2.0
       (LSS 锚点 + 主部署候选;config `bevdet4d-r50-depth-cbgs.py`;commit 待 vertical-slice 锁定)
-- [ ] **StreamPETR** — clone `exiawsh/StreamPETR`,Apache-2.0
+- [x] **StreamPETR** — clone `exiawsh/StreamPETR`,Apache-2.0
       (sparse-query 精度参照;config `stream_petr_r50_flash_704_bs2_seq_24e.py`;commit 待锁定)
-- [ ] **Sparse4D** — clone `HorizonRobotics/Sparse4D`,tag/branch `v3.0`,MIT
+- [x] **Sparse4D** — clone `HorizonRobotics/Sparse4D`,tag/branch `v3.0`,MIT
       (长距 query 中心比较 = Pilot-A 载重;config `sparse4dv3_temporal_r50_1x8_bs6_256x704.py`)
-- [ ] **BEVFormer** — clone `fundamentalvision/BEVFormer`,Apache-2.0
+- [x] **BEVFormer** — clone `fundamentalvision/BEVFormer`,Apache-2.0
       (dense-transformer 压力参照;tiny 单 4090 可训,small/base 仅租卡)
-- [ ] **ignore 卫生**:`Sparse4D/` 加入 `.gitignore` + `.graphifyignore`(BEVDet/StreamPETR/BEVFormer 已在);更新 `THIRD_PARTY_LICENSES.md`
+- [x] **ignore 卫生**:`Sparse4D/` + `nuscenes-devkit/` 加入 `.gitignore` + `.graphifyignore`(BEVDet/StreamPETR/BEVFormer 已在,`git check-ignore` 五仓全验证);`THIRD_PARTY_LICENSES.md` 已加四仓(BEVDet/StreamPETR/BEVFormer Apache-2.0、Sparse4D MIT;commit SHA 待 server 端 provision 时锁定)
 - [ ] **freeze-hash 清单**:四仓的 upstream commit + config 路径 + config hash + reference-metric 来源 + 本地 patch hash,每轨道开训前冻结(计划 §一.1)
 
 ### 1.2 每轨道 stack(按各仓自身路线装,**不跨 pin**)
@@ -36,10 +36,13 @@
   - [ ] deformable-aggregation 算子(Sparse4D)
   - [ ] **MSDeformAttn**(BEVFormer)
 - [ ] **每轨道环境验收表** — 填精确版本矩阵 + 算子 build 状态 + 一条命令 eval smoke 通过,记入 `docs/ops/`
+  - 验收脚本套件已建成并经 **B2 + C3 双 AGREED**(2026-05-26):`scripts/env/`(`setup_<track>.sh` × 4 + `accept_<track>.sh` × 4 + `probe_env.py` + `_render_acceptance.py` + `_env_lib.sh`);见 `docs/ops/scripts_reference.md` 与 `scripts/env/README.md`。**Ada 移植**:四仓 documented stack 全部 pre-Ada(torch<2.0 / CUDA<11.8,**不可直接跑 4090 D / sm_89**)→ 统一基线 CUDA 11.8 + torch 2.1.0 + `TORCH_CUDA_ARCH_LIST=8.9`,mmcv-full 各仓**源码重编**。本表由 `accept_<track>.sh` 在 server 上 provision 后生成。
+  - **隔离决策**:核心 = **venv-per-track**(`<Repo>/.venv`,合计划默认,任意 CUDA server 可跑);Docker-per-track 为可选附加层(server 为 bare-metal/VM + root 时再加),记为 R1 carry-forward。
+  - **携出 carry-forward(server 端阻塞,非脚本问题)**:① **StreamPETR `_flash_` 轨道 config 无法在 Ada 直接 build** —— plugin import 链强制触发未保护的 flash-attn 0.2.x API(`attention.py:21`),flash-attn 跳过或装 2.x 均 fail;须对 vendored repo 打 flash-attn-2.x API port 补丁后该轨道才能训(验收 dry-run 暂用非-flash config `STREAMPETR_CONFIG` 默认值,仅验环境健康)。② **BEVFormer** numpy/numba 已放宽到 Ada 兼容版(1.24.4 / 0.58.1,`[临时]`),可能需少量代码适配。
 
 ### 1.3 共享数据 + eval 层(一处,四轨道共用)
 
-- [ ] **nuScenes-devkit** — 官方 loader/eval;版本写入 `DATA_FREEZE.txt`
+- [x] **nuScenes-devkit** — 官方 loader/eval;版本写入 `DATA_FREEZE.txt`
 - [ ] **nuScenes v1.0-mini** — vertical-slice 先行(转换 + 训练 wrapper + eval + SEED/metrics 落盘跑通)
 - [ ] **nuScenes v1.0-trainval** + **map-expansion** + **nuImages**(pretrain 归一化控制)— 落 `data/`(gitignored)
 - [ ] **转换产物 freeze** — 写 `DATA_FREEZE.txt`(转换仓库 commit + info pkl 的 sha256 + devkit 版本 + map-expansion 版本)
